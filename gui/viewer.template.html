@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TISA-16 Learning Lab</title>
+<style>
+:root{
+  --bg:#0a0f1e; --bg2:#0e1528; --panel:#131c33; --panel2:#18233f; --line:#25335a; --line2:#314272;
+  --text:#e9eefb; --muted:#93a0c4; --faint:#5f6d95;
+  --cyan:#4cc9f0; --amber:#ffc857; --green:#5ee6a8; --red:#ff6b7a; --violet:#a78bfa; --blue:#5b8def; --teal:#2dd4bf;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.4}
+body{min-height:100vh;background:radial-gradient(1200px 500px at 10% -10%,#16264d 0%,transparent 60%),radial-gradient(900px 400px at 100% 0%,#102a3a 0%,transparent 55%),var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1500px;margin:0 auto;padding:18px 22px 40px}
+
+/* header */
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:300px}
+.brand svg{flex:none}
+.brand h1{font-size:21px;margin:0;letter-spacing:.2px}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13.5px;color:var(--muted);transition:.15s}
+.pill:hover{border-color:var(--cyan);color:var(--text)}
+.pill.on{background:linear-gradient(180deg,#1b3a63,#173052);border-color:var(--cyan);color:#fff;box-shadow:0 0 0 3px rgba(76,201,240,.14)}
+.pill.file{border-style:dashed}
+
+nav{display:flex;gap:6px;margin:16px 0 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 16px 11px;color:var(--muted);font-size:15px;font-weight:600}
+nav button small{display:block;font-weight:400;font-size:12px;color:var(--faint);margin-top:1px}
+nav button.on{color:#fff;border-bottom-color:var(--cyan)}
+nav button:hover{color:#fff}
+
+.card{background:linear-gradient(180deg,var(--panel),#101830);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.card h2{margin:0 0 10px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 span{font-weight:500;letter-spacing:.4px;text-transform:none;color:var(--faint);font-size:12px}
+.hide{display:none!important}
+
+/* controls */
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin-bottom:14px}
+.btn{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;display:inline-flex;gap:7px;align-items:center;transition:.12s}
+.btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:default;transform:none;border-color:var(--line2)}
+.btn.primary{background:linear-gradient(180deg,#2b7bff,#1c5fd6);border-color:#5b9bff;color:#fff;box-shadow:0 4px 14px rgba(43,123,255,.35)}
+.btn.go{background:linear-gradient(180deg,#1fae86,#12896a);border-color:#47d9ac;color:#fff}
+.controls select{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:inherit}
+.controls label{color:var(--muted);font-size:13px}
+.slider{flex:1;min-width:180px;accent-color:var(--cyan)}
+.count{font-family:var(--mono);color:var(--muted);font-size:14px;min-width:120px;text-align:right}
+.toggle{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--cyan);width:16px;height:16px}
+
+/* run layout */
+.grid{display:grid;grid-template-columns:minmax(380px,1.05fr) minmax(330px,.9fr) minmax(430px,1.1fr);gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.about{display:flex;gap:14px;align-items:flex-start}
+.about .t{font-size:17px;font-weight:700;margin:0 0 3px}
+.about p{margin:0;color:var(--muted);font-size:14px}
+.about ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:13.5px}
+.about li{margin:2px 0}
+
+/* code */
+.code{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#0c1325}
+.row{display:grid;grid-template-columns:22px 34px 52px minmax(0,1fr) 46px;gap:6px;align-items:center;padding:4px 8px 4px 4px;font-family:var(--mono);font-size:13.5px;border-bottom:1px solid #121b33;cursor:pointer;position:relative}
+.row:hover{background:#111b34}
+.row .bp{width:11px;height:11px;border-radius:50%;margin:auto;border:1.5px solid transparent}
+.row:hover .bp{border-color:var(--red)}
+.row.hasbp .bp{background:var(--red);border-color:var(--red);box-shadow:0 0 8px var(--red)}
+.row .ad{color:var(--faint)}
+.row .wd{color:var(--violet)}
+.row .ins{color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:86px}
+.row .cm{color:var(--faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .lb{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--cyan);background:rgba(76,201,240,.1);border-radius:6px;padding:0 5px;max-width:44px;overflow:hidden;text-overflow:ellipsis}
+.row .heat{position:absolute;left:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--amber),var(--red));opacity:.5;transition:width .2s}
+.row.data .ins{color:var(--faint);font-style:italic}
+.row.cur{background:linear-gradient(90deg,rgba(255,200,87,.22),rgba(255,200,87,.08));box-shadow:inset 3px 0 0 var(--amber)}
+.row.cur .ad{color:var(--amber)}
+.row.last::after{content:"◂ ran";position:absolute;right:58px;font-size:10.5px;color:var(--green);letter-spacing:.8px}
+.codehead{display:grid;grid-template-columns:22px 34px 52px 1fr;gap:6px;padding:0 8px 6px 4px;font-size:11px;letter-spacing:1px;color:var(--faint);text-transform:uppercase}
+
+/* explain */
+.explain{border-color:#2a4f8f;background:linear-gradient(180deg,#14284d,#101b36)}
+.explain .big{font-size:19px;font-weight:700;line-height:1.3;margin:2px 0 6px}
+.explain .sub{color:var(--muted);font-size:14px}
+.explain code,.mono{font-family:var(--mono)}
+.explain .tag{display:inline-block;font-size:11px;letter-spacing:1px;text-transform:uppercase;border-radius:6px;padding:2px 7px;margin-right:6px;background:rgba(76,201,240,.15);color:var(--cyan);font-weight:700}
+.explain .irq{border:1px solid var(--amber);background:rgba(255,200,87,.1);color:var(--amber);border-radius:10px;padding:8px 10px;margin-bottom:9px;font-size:14px}
+.explain .next{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line2);color:var(--muted);font-size:13.5px}
+.explain .next b{color:var(--amber);font-family:var(--mono);font-weight:600}
+
+/* registers */
+.regs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.reg{background:#0c1325;border:1px solid var(--line);border-radius:10px;padding:7px 9px;transition:.2s}
+.reg b{font-size:12px;color:var(--muted);letter-spacing:.8px}
+.reg .h{font-family:var(--mono);font-size:19px;margin-top:2px}
+.reg .d{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.reg.chg{border-color:var(--green);background:rgba(94,230,168,.1);animation:pop .5s}
+.reg.chg .h{color:var(--green)}
+@keyframes pop{0%{transform:scale(1.07)}100%{transform:scale(1)}}
+.flags{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.flag{font-family:var(--mono);font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--faint)}
+.flag.on{background:var(--cyan);color:#06222e;border-color:var(--cyan);font-weight:700}
+.flag.info{color:var(--muted)}
+.flag small{font-family:var(--sans);color:inherit;opacity:.75;margin-left:5px}
+
+.console{font-family:var(--mono);font-size:14px;background:#070c1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:84px;max-height:170px;overflow:auto;color:#baf7d8;white-space:pre-wrap}
+.console .dim{color:var(--faint)}
+.console .err{color:var(--red)}
+.stack{font-family:var(--mono);font-size:13.5px;min-height:34px}
+.stack div{display:flex;justify-content:space-between;padding:3px 8px;border-bottom:1px dashed #1b2748}
+.stack .sp{color:var(--red)}
+.stack .empty{color:var(--faint);font-style:italic;border:0}
+
+/* memory */
+.mem{display:grid;grid-template-columns:24px repeat(16,minmax(0,1fr));gap:2px;font-family:var(--mono);font-size:10.4px}
+.mem .hd{color:var(--faint);text-align:center;padding:2px 0}
+.mem .c{background:#0c1325;text-align:center;padding:3px 0;letter-spacing:-.2px;border-radius:3px;color:#4a587f;border:1px solid transparent}
+.mem .c.nz{color:#cfd8f5}
+.mem .c.code{color:var(--violet)}
+.mem .c.w{background:rgba(94,230,168,.28);color:#fff;border-color:var(--green)}
+.mem .c.pc{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+.mem .c.sp{box-shadow:inset 0 -2px 0 var(--red)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:9px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.hot .r{display:grid;grid-template-columns:74px 1fr 44px;gap:8px;align-items:center;font-family:var(--mono);font-size:12.5px;margin:5px 0}
+.hot .bar{height:10px;border-radius:6px;background:#0c1325;overflow:hidden}
+.hot .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--red));border-radius:6px;transition:width .25s}
+.hot .n{color:var(--muted);text-align:right}
+
+/* pipeline */
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.pc{cursor:pointer;border:2px solid var(--line);transition:.15s}
+.pc.on{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(76,201,240,.12)}
+.pc .k{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.6px}
+.pc .v{font-size:46px;font-weight:800;font-family:var(--mono);line-height:1.1;margin:4px 0}
+.pc .v small{font-size:15px;color:var(--muted);font-weight:500;margin-left:6px;font-family:var(--sans)}
+.pc .s{color:var(--muted);font-size:13.5px}
+.seg{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:12px 0 6px;background:#0c1325;border:1px solid var(--line)}
+.seg i{display:block;height:100%}
+.segl{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.segl i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:8px 0 12px}
+.stg{background:#0c1325;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:92px;position:relative;overflow:hidden}
+.stg b{font-size:12px;letter-spacing:1.2px}
+.stg .n{font-size:11.5px;color:var(--faint);margin-top:1px}
+.stg .i{font-family:var(--mono);font-size:13.5px;margin-top:9px;color:#fff;word-break:break-word}
+.stg.empty .i{color:var(--faint);font-style:italic}
+.stg.stall{border-color:var(--red);background:rgba(255,107,122,.1)}
+.gwrap{display:flex;max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#0a1120;position:relative}
+.gwrap canvas{display:block}
+#gl{position:sticky;left:0;z-index:2;flex:none}
+.note{color:var(--muted);font-size:13.5px;margin:8px 0 0}
+.note b{color:var(--text)}
+
+/* mistakes */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.src{font-family:var(--mono);font-size:13.5px;background:#0c1325;border:1px solid var(--line);border-radius:10px;overflow:auto}
+.src .l{display:grid;grid-template-columns:34px 1fr;padding:3px 8px;border-bottom:1px solid #121b33;white-space:pre}
+.src .l span:first-child{color:var(--faint)}
+.src .l.bad{background:rgba(255,107,122,.13);box-shadow:inset 3px 0 0 var(--red)}
+.out{font-family:var(--mono);font-size:14px;background:#070c1a;border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap;min-height:120px}
+.out .e{color:var(--red)}
+.out .d{color:var(--faint)}
+.seggrp{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seggrp button{background:var(--panel2);border:0;padding:7px 13px;color:var(--muted);font-size:13.5px;font-weight:600}
+.seggrp button.on{background:var(--cyan);color:#05212c}
+.bigtxt{font-size:15px;color:var(--muted);max-width:900px}
+.bigtxt b{color:var(--text)}
+
+/* under the hood */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ds .nm{font-size:17px;font-weight:800;margin:0 0 2px;color:var(--cyan)}
+.ds .tx{color:var(--muted);font-size:13.5px;margin:0}
+.ds .where{margin-top:9px;font-size:12.5px;color:var(--amber)}
+.ds .where b{color:#fff}
+.benchrow{display:grid;grid-template-columns:130px 1fr 110px;gap:10px;align-items:center;font-family:var(--mono);font-size:13px;margin:7px 0}
+.benchrow .bars{display:flex;flex-direction:column;gap:3px}
+.benchrow .bars i{display:block;height:8px;border-radius:5px}
+.benchrow .x{color:var(--amber);font-weight:700;text-align:right}
+footer{margin-top:24px;color:var(--faint);font-size:12.5px;text-align:center}
+.kbd{font-family:var(--mono);border:1px solid var(--line2);border-radius:5px;padding:0 5px;color:var(--muted);font-size:12px}
+
+@media (max-width:1180px){.grid{grid-template-columns:1fr 1fr}.cards3{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+@media (max-width:780px){.grid{grid-template-columns:1fr}.cards3{grid-template-columns:1fr}.pcards{grid-template-columns:1fr}.stages{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc9f0"/><stop offset="1" stop-color="#2b7bff"/></linearGradient></defs>
+      <g stroke="#4cc9f0" stroke-width="2" stroke-linecap="round" opacity=".85">
+        <path d="M13 3v6M23 3v6M33 3v6M13 37v6M23 37v6M33 37v6M3 13h6M3 23h6M3 33h6M37 13h6M37 23h6M37 33h6"/></g>
+      <rect x="9" y="9" width="28" height="28" rx="6" fill="url(#g)"/>
+      <text x="23" y="28" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="800" font-size="15" fill="#04202b">16</text>
+    </svg>
+    <div><h1>TISA-16 Learning Lab</h1><p>See what a computer does, one instruction at a time</p></div>
+  </div>
+  <div class="pills" id="pills"></div>
+</header>
+
+<nav id="tabs">
+  <button data-t="run" class="on">Watch it run<small>step through a real program</small></button>
+  <button data-t="pipe">Why is it slow?<small>the 5-stage pipeline</small></button>
+  <button data-t="err">Fix my mistakes<small>every error, in order</small></button>
+  <button data-t="hood">How it is built<small>the data structures we wrote</small></button>
+</nav>
+
+<!-- RUN -->
+<section id="v-run">
+  <div class="card controls">
+    <button class="btn" id="bReset" title="Back to the start (R)">⏮ Reset</button>
+    <button class="btn" id="bBack" title="One step back (←)">◀ Back</button>
+    <button class="btn primary" id="bStep" title="Run one instruction (→)">Step ▶</button>
+    <button class="btn go" id="bRun" title="Play / pause (Space)">▶▶ Run</button>
+    <button class="btn" id="bCont" title="Run until the next breakpoint">⏭ Continue</button>
+    <label>Speed <select id="speed"><option value="700">slow</option><option value="280" selected>normal</option><option value="90">fast</option><option value="turbo">turbo</option></select></label>
+    <input class="slider" type="range" id="slider" min="0" max="1" value="0">
+    <div class="count" id="count"></div>
+  </div>
+  <div class="grid">
+    <div class="col">
+      <div class="card about" id="about"></div>
+      <div class="card">
+        <h2>Program <span>click a line to set a breakpoint</span></h2>
+        <div class="codehead"><span></span><span>addr</span><span>word</span><span>instruction</span></div>
+        <div class="code" id="code"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card explain" id="explain"></div>
+      <div class="card"><h2>Registers <span>changed ones glow</span></h2><div class="regs" id="regs"></div><div class="flags" id="flags"></div></div>
+      <div class="card"><h2>Output</h2><div class="console" id="console"></div></div>
+      <div class="card"><h2>Stack <span>top first</span></h2><div class="stack" id="stack"></div></div>
+    </div>
+    <div class="col">
+      <div class="card"><h2>Memory <span>256 words</span></h2><div class="mem" id="mem"></div>
+        <div class="legend"><span><i style="background:rgba(94,230,168,.5)"></i>written by the last step</span><span><i style="border:1px solid var(--cyan)"></i>next instruction</span><span><i style="border-bottom:2px solid var(--red)"></i>stack pointer</span><span><i style="background:var(--violet)"></i>program</span></div></div>
+      <div class="card hot"><h2>Hot spots <span>most executed so far</span></h2><div id="hot"></div>
+        <p class="note">Found with a min-heap of size K, the same idea as <span class="mono">sim -p 3</span>.</p></div>
+      <div class="card"><h2>Keyboard</h2><p class="note" style="margin:0"><span class="kbd">→</span> step &nbsp; <span class="kbd">←</span> back &nbsp; <span class="kbd">Space</span> play / pause &nbsp; <span class="kbd">R</span> reset</p>
+        <label class="toggle" style="margin-top:10px"><input type="checkbox" id="chkExplain" checked> Explain every step in plain English</label></div>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section id="v-pipe" class="hide">
+  <div class="card" style="margin-bottom:14px">
+    <h2>The same program on a pipelined CPU <span id="pipeProg"></span></h2>
+    <p class="bigtxt">A pipelined CPU works on five instructions at the same time, each one in a different stage: fetch, decode, execute, memory, write back. An instruction sometimes has to <b>wait</b> for a result that is not ready yet (a <b>data hazard</b>), and a jump makes the CPU throw away the instructions it already fetched (a <b>control hazard</b>). Click a card to compare.</p>
+  </div>
+  <div class="pcards">
+    <div class="card pc on" id="pcNo"><div class="k">WITHOUT FORWARDING</div><div class="v" id="cycNo">–</div><div class="s" id="subNo"></div><div class="seg" id="segNo"></div></div>
+    <div class="card pc" id="pcYes"><div class="k">WITH FORWARDING</div><div class="v" id="cycYes">–</div><div class="s" id="subYes"></div><div class="seg" id="segYes"></div></div>
+  </div>
+  <div class="segl" style="margin:-4px 0 14px 4px"><span><i style="background:#3b4a78"></i>1 cycle per instruction + 4 cycles to start up</span><span><i style="background:var(--red)"></i>waiting for a result (data hazard)</span><span><i style="background:var(--amber)"></i>wasted after a jump (2 per jump)</span></div>
+  <div class="card">
+    <h2>Cycle-by-cycle <span id="pipeInfo"></span></h2>
+    <div class="controls" style="padding:0;margin:0 0 6px;background:none;border:0;box-shadow:none">
+      <button class="btn" id="pBack">◀</button><button class="btn go" id="pPlay">▶ Play</button><button class="btn" id="pFwd">▶</button>
+      <input class="slider" type="range" id="pSlider" min="1" max="2" value="1"><div class="count" id="pCount"></div>
+    </div>
+    <div class="stages" id="stages"></div>
+    <div class="gwrap" id="gwrap"><canvas id="gl"></canvas><canvas id="gc"></canvas></div>
+    <p class="note">Each row is one instruction, each column one clock cycle. <b style="color:var(--red)">Red</b> cells are an instruction waiting for a register. A gap after a jump means the CPU fetched instructions it then had to throw away.</p>
+  </div>
+</section>
+
+<!-- ERRORS -->
+<section id="v-err" class="hide">
+  <div class="card" style="margin-bottom:14px">
+    <h2>Every mistake at once <span>assembler errors</span></h2>
+    <p class="bigtxt">Many assemblers stop at the <b>first</b> problem, so a beginner fixes one line, runs again, and meets the next error. TISA-16 reports <b>every</b> error in one go, sorted by line number (we sort them with our own heap sort), and writes no output file until the program is clean.</p>
+  </div>
+  <div class="card controls" id="errPills" style="gap:8px"></div>
+  <div class="card controls" id="errMode" style="margin-top:-6px"><span style="color:var(--muted);font-size:13.5px">Show:</span>
+    <div class="seggrp"><button data-m="first">A tool that stops at the first error</button><button data-m="all" class="on">TISA-16: all errors</button></div></div>
+  <div class="two"><div class="card"><h2>Your program <span id="errName"></span></h2><div class="src" id="errSrc"></div></div>
+    <div class="card"><h2>What the tool says <span id="errKind"></span></h2><div class="out" id="errOut"></div><p class="note" id="errWhy"></p></div></div>
+</section>
+
+<!-- HOOD -->
+<section id="v-hood" class="hide">
+  <div class="card" style="margin-bottom:14px">
+    <h2>Every feature runs on a data structure we wrote ourselves <span>no STL containers</span></h2>
+    <p class="bigtxt">Each feature of the lab exists because of one of our data structures. <b id="testCount">296 automatic checks</b> pass on them, and the whole project is written in C++ with no external libraries.</p>
+  </div>
+  <div class="cards3" id="dsCards"></div>
+  <div class="card" style="margin-top:14px">
+    <h2>Why it matters: label lookup, hash table vs a plain list <span>measured by our own benchmark</span></h2>
+    <div id="bench"></div>
+    <p class="note">An assembler looks up a label for almost every line. With a list, each lookup scans the list. Our hash table finds it in about 1 to 2 probes (double hashing, kept at most half full).</p>
+  </div>
+</section>
+
+<footer>CSCE 2200 · Project B1 · Areeg Elkholy, Amina Elshafei, Farida Elalaily, Rofaida Elgazzar, Abdelrahman Emara · Everything on this page was recorded from our own C++ simulator, assembler and pipeline model.</footer>
+</div>
+
+<script>
+window.LAB_DATA = /*__DATA__*/null;
+</script>
+<script>
+(function(){
+"use strict";
+const D = window.LAB_DATA;
+const $ = s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const hex=(v,w)=>{let s=(v>>>0).toString(16).toUpperCase();while(s.length<w)s='0'+s;return s};
+const s16=v=>v>=32768?v-65536:v;
+const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ---------- state ---------- */
+const S={tab:'run',pi:0,k:0,playing:false,timer:null,bps:{},cur:null,pc:1,pplay:false,ptimer:null,fwd:false,errI:0,errMode:'all'};
+let P=null;          // current program record {id,title,...,T:trace,M:[snapshots],...}
+
+/* ---------- program preparation ---------- */
+function prepare(rec){
+  const T=rec.trace;
+  const mem=new Uint16Array(256);for(let i=0;i<256;i++)mem[i]=T.memory0[i];
+  const snaps=[Uint16Array.from(mem)];
+  const outs=[''];let acc='';
+  const counts=[];            // counts[k] is not stored; we recompute
+  T.steps.forEach(st=>{
+    st.w.forEach(w=>{mem[w[0]]=w[1]});
+    snaps.push(Uint16Array.from(mem));
+    if(st.state===0&&st.text)acc+=st.text;
+    outs.push(acc);
+  });
+  // listing -> rows
+  const rows=[];const labels={};
+  const re=/^([0-9A-F]{2})\s+([0-9A-F]{4})\s+(\d+)\s+(.*)$/;
+  let title='',blurb=[];
+  (T.listing||[]).forEach(line=>{
+    const m=re.exec(line);
+    if(m){
+      const src=m[4];const ci=src.indexOf(';');
+      const code=ci>=0?src.slice(0,ci):src, cm=ci>=0?src.slice(ci+1).trim():'';
+      const lm=/^\s*([A-Za-z_@.][\w@.]*):/.exec(code);
+      rows.push({a:parseInt(m[1],16),w:parseInt(m[2],16),label:lm?lm[1]:'',cm:cm});
+    }
+  });
+  const exec={};T.steps.forEach(st=>{exec[st.at]=1});
+  rows.forEach(r=>{r.data=!exec[r.a]});
+  // if there is no listing, fall back to the words in memory that ran
+  if(!rows.length){Object.keys(exec).map(Number).sort((a,b)=>a-b).forEach(a=>rows.push({a:a,w:T.memory0[a],label:'',cm:'',data:false}))}
+  // instruction text per address from the steps (what the CPU really decoded)
+  const asmAt={};T.steps.forEach(st=>{asmAt[st.at]=st.asm});
+  rows.forEach(r=>{r.asm=asmAt[r.a]||(r.data?'.WORD 0x'+hex(r.w,4):'?')});
+  rec.rows=rows;rec.snaps=snaps;rec.outs=outs;rec.N=T.steps.length;
+  rec.maxCount=0;
+  return rec;
+}
+D.programs.forEach(prepare);
+
+/* ---------- plain-English explanations ---------- */
+const SYS=['NOP','HALT','OUT','EI','DI','RETI'];
+const BR=['JMP','BEQ','BNE','BLT','BGE','BGT','BLE'];
+const BRTXT=['always','equal (Z=1)','not equal (Z=0)','less than (N=1)','greater or equal (N=0)','greater than (Z=0 and N=0)','less or equal (Z=1 or N=1)'];
+const GLOSS={ADD:'adds two registers',SUB:'subtracts two registers',AND:'bitwise AND',OR:'bitwise OR',XOR:'bitwise XOR',ADDI:'adds a small constant',LDI:'loads a constant',LW:'reads memory',SW:'writes memory',CMP:'compares two registers',JMP:'jumps',BEQ:'jumps if equal',BNE:'jumps if not equal',BLT:'jumps if less',BGE:'jumps if greater or equal',BGT:'jumps if greater',BLE:'jumps if less or equal',CALL:'calls a subroutine',RET:'returns from a subroutine',PUSH:'puts a value on the stack',POP:'takes a value off the stack',OUT:'prints a register',HALT:'stops the program',EI:'turns interrupts on',DI:'turns interrupts off',RETI:'returns from an interrupt',NOP:'does nothing'};
+const R=i=>'<b class="mono">R'+i+'</b>';
+const V=v=>'<b class="mono">'+s16(v)+'</b>';
+function sx(w,b){const m=(1<<b)-1;return ((w&m)^(1<<(b-1)))-(1<<(b-1))}
+function stateAt(k){ // registers etc. after k steps
+  if(k===0)return {regs:[0,0,0,0,0,0,0,0],pc:P.trace.init.pc,sp:P.trace.init.sp,z:0,n:0,ie:0};
+  return P.trace.steps[k-1];
+}
+function mnemonic(t){return t.split(' ')[0]}
+function explain(k){
+  const st=P.trace.steps[k-1], pv=stateAt(k-1);
+  const w=st.word, op=(w>>12)&15, rd=(w>>9)&7, rs=(w>>6)&7, rt=(w>>3)&7, pr=pv.regs, nr=st.regs;
+  const m=mnemonic(st.asm); let big='',sub='';
+  if(op<=4){
+    const sym=['+','−','AND','OR','XOR'][op];
+    if(op===0&&rd!==0&&rt===0&&rs===0){big='Cleared '+R(rd)+' to <b>0</b>.';sub='CLR is a shortcut for adding R0 + R0. R0 always holds 0.'}
+    else if(op===0&&rt===0){big='Copied '+R(rs)+' into '+R(rd)+'. It now holds '+V(nr[rd])+'.';sub='MOV is a shortcut for ADD with R0.'}
+    else {big=R(rd)+' = '+R(rs)+' '+sym+' '+R(rt)+' &nbsp;→&nbsp; '+V(pr[rs])+' '+sym+' '+V(pr[rt])+' = '+V(nr[rd]);sub='The result is stored in '+('R'+rd)+', and the Z and N flags are updated.'}
+  }else if(op===5){
+    const imm=sx(w,6);
+    if(rd===rs&&imm===1){big='Added 1 to '+R(rd)+': '+V(pr[rd])+' → '+V(nr[rd])+'.';sub='INC is a shortcut for ADDI with 1.'}
+    else if(rd===rs&&imm===-1){big='Subtracted 1 from '+R(rd)+': '+V(pr[rd])+' → '+V(nr[rd])+'.';sub='DEC is a shortcut for ADDI with −1.'}
+    else big=R(rd)+' = '+R(rs)+' + ('+imm+') &nbsp;→&nbsp; '+V(nr[rd]);
+    if(!sub)sub='ADDI adds a small constant (−32 to 31).';
+  }else if(op===6){big='Loaded the constant <b class="mono">'+sx(w,9)+'</b> into '+R(rd)+'.';sub='LDI puts a number straight into a register. Flags do not change.'}
+  else if(op===7){const a=(pr[rs]+sx(w,6))&0xFFFF;big='Read memory address <b class="mono">0x'+hex(a,2)+'</b> and put its value '+V(nr[rd])+' into '+R(rd)+'.';sub='LW = load word: memory → register.'}
+  else if(op===8){const a=(pr[rs]+sx(w,6))&0xFFFF;big='Wrote '+V(pr[rd])+' (from '+R(rd)+') into memory address <b class="mono">0x'+hex(a,2)+'</b>.';sub='SW = store word: register → memory. Watch the green cell in the memory grid.'}
+  else if(op===9){const a=s16(pr[rs]),b=s16(pr[rt]);big='Compared '+R(rs)+' ('+V(pr[rs])+') with '+R(rt)+' ('+V(pr[rt])+'): '+(a===b?'they are <b>equal</b>':a<b?'the first is <b>smaller</b>':'the first is <b>bigger</b>')+'.';sub='Only the flags change: Z = '+st.z+' (equal), N = '+st.n+' (less). The next branch instruction reads them.'}
+  else if(op===10){
+    const c=rd, target=w&255, pz=pv.z||0, pn=pv.n||0;
+    const taken=[1,pz===1,pz===0,pn===1,pn===0,pz===0&&pn===0,pz===1||pn===1][c];
+    if(c===0){big='Jumped to address <b class="mono">0x'+hex(target,2)+'</b>.';sub='JMP always jumps.'}
+    else{big=BR[c]+' means "jump if '+BRTXT[c]+'". The condition was <b>'+(taken?'true':'false')+'</b>, so the CPU '+(taken?'<b>jumped</b> to address <b class="mono">0x'+hex(target,2)+'</b>.':'<b>carried on</b> with the next line.');sub=taken?'A jump makes the CPU throw away the instructions it prefetched (a "flush").':'No jump, so the prefetched instructions are still useful.'}
+  }else if(op===11){big='Called the subroutine at <b class="mono">0x'+hex(w&255,2)+'</b>. The return address went onto the stack.';sub='CALL remembers where to come back to. Look at the Stack panel.'}
+  else if(op===12){big='Returned to the caller. The return address was taken off the stack.';sub='RET pops the address that CALL pushed.'}
+  else if(op===13){big='Pushed '+V(pr[rs])+' (from '+R(rs)+') onto the stack.';sub='The stack grows downwards: the stack pointer SP moved down by one.'}
+  else if(op===14){big='Popped the top of the stack, '+V(nr[rd])+', into '+R(rd)+'.';sub='The stack pointer SP moved up by one.'}
+  else{
+    const f=w&7;
+    if(f===2){big='Printed '+V(pr[rs])+' (from '+R(rs)+') to the output.';sub='OUT shows a register as a signed decimal number.'}
+    else if(f===1){big='The program stopped (HALT).';sub=''}
+    else if(f===3){big='Interrupts are now <b>on</b>.';sub='From now on the CPU will answer an interrupt before the next instruction.'}
+    else if(f===4){big='Interrupts are now <b>off</b>.';sub=''}
+    else if(f===5){big='Returned from the interrupt handler. The flags and the old address came back from the stack.';sub='RETI undoes what the CPU did when the interrupt arrived.'}
+    else {big='Did nothing (NOP).';sub=''}
+  }
+  return {big,sub,m};
+}
+function irqBanner(k){
+  const st=P.trace.steps[k-1], pv=stateAt(k-1);
+  if(st.at!==pv.pc)return '<div class="irq">⚡ <b>Interrupt!</b> Before running the next line, the CPU saved the return address and the flags on the stack and jumped to the handler at <b class="mono">0x'+hex(st.at,2)+'</b>. The instruction named below is the first line of the handler.</div>';
+  return '';
+}
+
+/* ---------- build run view ---------- */
+function mount(){
+  $('#pills').innerHTML='';
+  D.programs.forEach((p,i)=>{const b=el('button','pill'+(i===S.pi?' on':''),esc(p.title));b.onclick=()=>{S.pi=i;load()};$('#pills').appendChild(b)});
+  const f=el('button','pill file','Open trace file…');f.onclick=()=>$('#file').click();$('#pills').appendChild(f);
+}
+function load(){
+  stop();P=D.programs[S.pi];S.k=0;
+  if(!S.bps[P.id])S.bps[P.id]={};
+  mount();
+  $('#slider').max=P.N;
+  const a=$('#about');
+  a.innerHTML='<div><p class="t">'+esc(P.title)+'</p><p>'+esc(P.blurb)+'</p><ul>'+(P.watch||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+  const c=$('#code');c.innerHTML='';
+  P.rows.forEach(r=>{
+    const d=el('div','row'+(r.data?' data':''));d.dataset.a=r.a;
+    d.innerHTML='<span class="bp"></span><span class="ad">'+hex(r.a,2)+'</span><span class="wd">'+hex(r.w,4)+'</span><span class="ins">'+esc(r.asm)+(r.cm?' <span class="cm">; '+esc(r.cm)+'</span>':'')+'</span>'+(r.label?'<span class="lb" title="label '+esc(r.label)+'">'+esc(r.label)+'</span>':'')+'<i class="heat" style="width:0"></i>';
+    d.onclick=()=>{const b=S.bps[P.id];if(b[r.a])delete b[r.a];else b[r.a]=1;render()};
+    c.appendChild(d);
+  });
+  // memory grid
+  const m=$('#mem');m.innerHTML='<div class="hd"></div>'+[...Array(16).keys()].map(i=>'<div class="hd">'+i.toString(16).toUpperCase()+'</div>').join('');
+  for(let r=0;r<16;r++){m.appendChild(el('div','hd',(r*16).toString(16).toUpperCase().padStart(2,'0')));for(let c2=0;c2<16;c2++){const d=el('div','c','0000');d.id='m'+(r*16+c2);m.appendChild(d)}}
+  // register tiles
+  const rg=$('#regs');rg.innerHTML='';for(let i=0;i<8;i++){const d=el('div','reg','<b>R'+i+'</b><div class="h" id="rh'+i+'">0000</div><div class="d" id="rd'+i+'">0</div>');d.id='rt'+i;rg.appendChild(d)}
+  render(true);
+}
+
+/* ---------- render ---------- */
+function render(scroll){
+  const k=S.k, st=stateAt(k), prev=k>0?stateAt(k-1):st, mem=P.snaps[k];
+  $('#slider').value=k;$('#count').textContent='step '+k+' / '+P.N;
+  $('#bBack').disabled=k===0;$('#bStep').disabled=k>=P.N;$('#bCont').disabled=k>=P.N;
+  // counts
+  const cnt={};for(let i=0;i<k;i++){const a=P.trace.steps[i].at;cnt[a]=(cnt[a]||0)+1}
+  const max=Math.max(1,...Object.values(cnt));
+  const lastAt=k>0?P.trace.steps[k-1].at:-1;
+  const bps=S.bps[P.id];
+  document.querySelectorAll('#code .row').forEach(d=>{
+    const a=+d.dataset.a;
+    d.classList.toggle('cur',a===st.pc&&k<P.N||(k===P.N&&false));
+    d.classList.toggle('last',a===lastAt);
+    d.classList.toggle('hasbp',!!bps[a]);
+    d.querySelector('.heat').style.width=(cnt[a]?Math.max(6,Math.round(100*cnt[a]/max)):0)+'%';
+  });
+  if(scroll!==false){const cur=document.querySelector('#code .row.cur');if(cur){const box=$('#code');const t=cur.offsetTop-box.clientHeight/2+16;box.scrollTo({top:Math.max(0,t),behavior:S.playing?'auto':'smooth'})}}
+  // explain
+  const ex=$('#explain');
+  const nextRow=P.rows.find(r=>r.a===st.pc);
+  const nextTxt=(k<P.N&&P.trace.steps[k])?P.trace.steps[k].asm:'';
+  let h='';
+  if(k===0){h='<h2>What just happened <span>nothing yet</span></h2><div class="big">The program is loaded. Press <b>Step ▶</b> to run the first instruction.</div><div class="sub">Everything you see (registers, memory, output) comes from the real TISA-16 simulator.</div>'}
+  else{
+    const e=explain(k);
+    h='<h2>What just happened <span>step '+k+'</span></h2>'+irqBanner(k)+'<div class="big"><span class="tag">'+esc(P.trace.steps[k-1].asm)+'</span></div>'+($('#chkExplain').checked?'<div class="big">'+e.big+'</div><div class="sub">'+e.sub+'</div>':'<div class="sub">Plain-English explanations are switched off.</div>');
+  }
+  if(k<P.N&&nextTxt)h+='<div class="next">Next to run: <b>'+hex(st.pc,2)+'&nbsp; '+esc(nextTxt)+'</b> — '+(GLOSS[mnemonic(nextTxt)]||'')+'</div>';
+  else if(k>=P.N)h+='<div class="next">The run is finished.</div>';
+  ex.innerHTML=h;
+  // registers
+  for(let i=0;i<8;i++){
+    const v=st.regs[i];$('#rh'+i).textContent=hex(v,4);$('#rd'+i).textContent=s16(v);
+    const t=$('#rt'+i);const ch=k>0&&st.regs[i]!==prev.regs[i]&&P.trace.steps[k-1];
+    t.classList.remove('chg');if(ch){void t.offsetWidth;t.classList.add('chg')}
+  }
+  $('#flags').innerHTML='<span class="flag '+(st.z?'on':'')+'">Z<small>equal</small></span><span class="flag '+(st.n?'on':'')+'">N<small>less</small></span><span class="flag '+(st.ie?'on':'')+'">IE<small>interrupts</small></span><span class="flag info">PC '+hex(st.pc,2)+'</span><span class="flag info">SP '+hex(st.sp,2)+'</span>';
+  // output
+  const c=$('#console');let o=esc(P.outs[k]).replace(/\n/g,'\n');
+  if(k>=P.N&&P.trace.final){const fl=P.trace.steps[P.N-1];if(fl&&fl.state!==0){o+='<span class="'+(fl.state===2?'err':'dim')+'">'+esc(fl.text)+'</span>'}}
+  c.innerHTML=o||'<span class="dim">(the program has not printed anything yet)</span>';c.scrollTop=c.scrollHeight;
+  // stack
+  const sk=$('#stack');let s='';
+  for(let a=st.sp;a<=0xFB;a++){s+='<div class="'+(a===st.sp?'sp':'')+'"><span>'+hex(a,2)+(a===st.sp?' ← SP':'')+'</span><span>'+hex(mem[a],4)+'</span></div>'}
+  sk.innerHTML=s||'<div class="empty">empty (SP = 0xFC)</div>';
+  // memory
+  const wset={};if(k>0)P.trace.steps[k-1].w.forEach(w=>wset[w[0]]=1);
+  const codeSet={};P.rows.forEach(r=>{if(!r.data)codeSet[r.a]=1});
+  for(let a=0;a<256;a++){
+    const d=document.getElementById('m'+a);const v=mem[a];
+    d.textContent=hex(v,4);
+    d.className='c'+(v?' nz':'')+(codeSet[a]?' code':'')+(wset[a]?' w':'')+(a===st.pc&&k<P.N?' pc':'')+(a===st.sp&&st.sp<0xFC?' sp':'');
+  }
+  // hot spots (top 3 by count, ties: lower address first)
+  const top=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]||a-b).slice(0,3);
+  $('#hot').innerHTML=top.length?top.map(a=>{const asm=(P.rows.find(r=>r.a===a)||{}).asm||'';return '<div class="r"><span>'+hex(a,2)+' '+esc(asm.split(' ')[0])+'</span><span class="bar"><i style="width:'+Math.round(100*cnt[a]/max)+'%"></i></span><span class="n">'+cnt[a]+'×</span></div>'}).join(''):'<p class="note" style="margin:0">Run a few steps to see which instructions run most.</p>';
+}
+
+/* ---------- controls ---------- */
+function stepFwd(){if(S.k<P.N){S.k++;render()}else stop()}
+function stepBack(){if(S.k>0){S.k--;render()}}
+function stop(){S.playing=false;clearInterval(S.timer);const b=$('#bRun');if(b)b.innerHTML='▶▶ Run'}
+function play(untilBp){
+  if(S.playing){stop();return}
+  if(S.k>=P.N)S.k=0;
+  S.playing=true;$('#bRun').innerHTML='⏸ Pause';
+  const sp=$('#speed').value;const turbo=sp==='turbo';
+  S.timer=setInterval(()=>{
+    const n=turbo?6:1;
+    for(let i=0;i<n;i++){
+      if(S.k>=P.N){stop();break}
+      S.k++;
+      if(untilBp||true){const pc=stateAt(S.k).pc;if(S.bps[P.id][pc]&&S.k<P.N){stop();break}}
+    }
+    render();
+    if(S.k>=P.N)stop();
+  },turbo?30:+sp);
+}
+function cont(){
+  stop();
+  let k=S.k;
+  while(k<P.N){k++;const pc=stateAt(k).pc;if(S.bps[P.id][pc]&&k<P.N)break}
+  S.k=k;render();
+}
+$('#bStep').onclick=()=>{stop();stepFwd()};$('#bBack').onclick=()=>{stop();stepBack()};
+$('#bReset').onclick=()=>{stop();S.k=0;render()};$('#bRun').onclick=()=>play();$('#bCont').onclick=cont;
+$('#slider').oninput=e=>{stop();S.k=+e.target.value;render()};
+$('#chkExplain').onchange=()=>render(false);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&e.target.type!=='checkbox')return;
+  if(S.tab==='run'){
+    if(e.key==='ArrowRight'){e.preventDefault();stop();stepFwd()}
+    else if(e.key==='ArrowLeft'){e.preventDefault();stop();stepBack()}
+    else if(e.key===' '){e.preventDefault();play()}
+    else if(e.key==='r'||e.key==='R'){stop();S.k=0;render()}
+  }else if(S.tab==='pipe'){
+    if(e.key==='ArrowRight'){e.preventDefault();pStep(1)}else if(e.key==='ArrowLeft'){e.preventDefault();pStep(-1)}else if(e.key===' '){e.preventDefault();pPlay()}
+  }
+});
+
+/* ---------- open a trace file ---------- */
+const fi=el('input');fi.type='file';fi.accept='.json';fi.id='file';fi.className='hide';document.body.appendChild(fi);
+fi.onchange=()=>{
+  const f=fi.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{
+    const T=JSON.parse(r.result);
+    const rec={id:'file'+Date.now(),title:(T.program||f.name).split('/').pop(),blurb:'Loaded from '+f.name+'. This trace was made with: sim --trace',watch:[],trace:T};
+    prepare(rec);D.programs.push(rec);S.pi=D.programs.length-1;load();setTab('run');
+  }catch(e){alert('This does not look like a trace file made by "sim --trace".')}};
+  r.readAsText(f);
+};
+
+/* ---------- pipeline tab ---------- */
+let PIPE=null;
+const STG=['IF','ID','EX','MEM','WB'];
+const STC=['#3b6fd8','#8b6cf0','#1fae86','#d99a22','#14a3b8'];
+const STN=['fetch','decode','execute','memory','write back'];
+function buildPipe(rows){
+  const inst=[];let cur=[null,null,null,null,null];const cyc=[];let mism=0;
+  const mk=(text,c)=>{const o={text:text,cells:[]};inst.push(o);return o};
+  rows.forEach((r,ci)=>{
+    let nx=[null,null,null,null,null];
+    if(ci===0){nx[0]=r.s[0]?mk(r.s[0]):null}
+    else if(r.stall){nx[0]=cur[0];nx[1]=cur[1];nx[2]=null;nx[3]=cur[2];nx[4]=cur[3];if(!nx[0]&&r.s[0])nx[0]=mk(r.s[0])}
+    else{nx[1]=cur[0];nx[2]=cur[1];nx[3]=cur[2];nx[4]=cur[3];nx[0]=r.s[0]?mk(r.s[0]):null}
+    for(let k=0;k<5;k++){ // safety net: the text must match the log
+      const want=r.s[k]||'';
+      if((nx[k]?nx[k].text:'')!==want){mism++;nx[k]=want?mk(want):null}
+    }
+    for(let k=0;k<5;k++)if(nx[k])nx[k].cells.push({c:ci,k:k,stall:!!r.stall&&(k<=1)});
+    cyc.push(nx);cur=nx;
+  });
+  return {inst:inst,rows:rows,mism:mism};
+}
+function pipeData(f){return P.trace.pipeline[f?'forwarding':'noForwarding']}
+function setSeg(id,d){
+  const base=d.instructions+4,st=d.stallCycles,fl=d.controlFlushes*2,tot=d.cycles;
+  $(id).innerHTML='<i style="width:'+100*base/tot+'%;background:#3b4a78"></i><i style="width:'+100*st/tot+'%;background:var(--red)"></i><i style="width:'+100*fl/tot+'%;background:var(--amber)"></i>';
+}
+function pipeMount(){
+  const A=pipeData(false),B=pipeData(true);
+  $('#pipeProg').textContent=P.title;
+  $('#cycNo').innerHTML=A.cycles+'<small>cycles</small>';$('#cycYes').innerHTML=B.cycles+'<small>cycles</small>';
+  const cpi=d=>(d.cycles/d.instructions).toFixed(2);
+  $('#subNo').innerHTML=A.instructions+' instructions · <b>'+cpi(A)+'</b> cycles per instruction<br>'+A.stallCycles+' cycles lost waiting · '+A.controlFlushes*2+' lost to '+A.controlFlushes+' jumps';
+  $('#subYes').innerHTML=B.instructions+' instructions · <b>'+cpi(B)+'</b> cycles per instruction<br>'+B.stallCycles+' cycles lost waiting · '+B.controlFlushes*2+' lost to '+B.controlFlushes+' jumps';
+  setSeg('#segNo',A);setSeg('#segYes',B);
+  $('#pcNo').classList.toggle('on',!S.fwd);$('#pcYes').classList.toggle('on',S.fwd);
+  PIPE=buildPipe(pipeData(S.fwd).rows);
+  $('#pSlider').max=PIPE.rows.length;S.pc=Math.min(S.pc,PIPE.rows.length);
+  drawGantt();pRender();
+}
+$('#pcNo').onclick=()=>{S.fwd=false;pipeMount()};$('#pcYes').onclick=()=>{S.fwd=true;pipeMount()};
+function drawGantt(){
+  const cw=30,rh=22,lw=170,n=PIPE.rows.length,m=PIPE.inst.length,dpr=window.devicePixelRatio||1;
+  const gl=$('#gl'),gc=$('#gc');
+  gl.width=lw*dpr;gl.height=(m*rh+26)*dpr;gl.style.width=lw+'px';gl.style.height=(m*rh+26)+'px';
+  gc.width=(n*cw+10)*dpr;gc.height=(m*rh+26)*dpr;gc.style.width=(n*cw+10)+'px';gc.style.height=(m*rh+26)+'px';
+  const a=gl.getContext('2d'),b=gc.getContext('2d');a.scale(dpr,dpr);b.scale(dpr,dpr);
+  a.fillStyle='#0a1120';a.fillRect(0,0,lw,m*rh+26);b.fillStyle='#0a1120';b.fillRect(0,0,n*cw+10,m*rh+26);
+  a.font='12px ui-monospace,Consolas,monospace';a.textBaseline='middle';
+  b.font='bold 10.5px ui-monospace,Consolas,monospace';b.textBaseline='middle';b.textAlign='center';
+  for(let c=0;c<n;c++){b.fillStyle='#5f6d95';b.fillText(c+1,c*cw+cw/2,12)}
+  PIPE.inst.forEach((o,i)=>{
+    const y=26+i*rh;
+    if(i%2){a.fillStyle='rgba(255,255,255,.025)';a.fillRect(0,y,lw,rh);b.fillStyle='rgba(255,255,255,.025)';b.fillRect(0,y,n*cw+10,rh)}
+    a.fillStyle='#cfd8f5';a.fillText(o.text.length>26?o.text.slice(0,25)+'…':o.text,8,y+rh/2);
+    o.cells.forEach(cell=>{
+      const x=cell.c*cw;
+      b.fillStyle=cell.stall?'#8f2a38':STC[cell.k];
+      b.globalAlpha=cell.stall?1:.92;
+      b.beginPath();if(b.roundRect)b.roundRect(x+1,y+2,cw-2,rh-4,4);else b.rect(x+1,y+2,cw-2,rh-4);b.fill();b.globalAlpha=1;
+      b.fillStyle='#fff';b.fillText(STG[cell.k],x+cw/2,y+rh/2+.5);
+      if(cell.stall){b.strokeStyle='#ff9aa5';b.lineWidth=1;b.stroke()}
+    });
+  });
+  a.fillStyle='#5f6d95';a.font='bold 10.5px ui-monospace,Consolas,monospace';a.fillText('instruction  \\  cycle',8,12);
+  PIPE.cw=cw;PIPE.rh=rh;PIPE.lw=lw;
+}
+function pRender(){
+  const c=S.pc,rows=PIPE.rows,r=rows[c-1];
+  $('#pSlider').value=c;$('#pCount').textContent='cycle '+c+' / '+rows.length;
+  $('#pipeInfo').textContent=pipeData(S.fwd).cycles+' cycles in total';
+  $('#stages').innerHTML=STG.map((n,k)=>{const t=r.s[k];return '<div class="stg'+(t?'':' empty')+((k===1&&r.stall)?' stall':'')+'"><b style="color:'+STC[k]+'">'+n+'</b><div class="n">'+STN[k]+'</div><div class="i">'+(t?esc(t)+((k===1&&r.stall)?'<br><span style="color:var(--red)">waiting…</span>':''):'(empty)')+'</div></div>'}).join('');
+  // highlight column
+  const gc=$('#gc'),dpr=window.devicePixelRatio||1;
+  let ov=$('#ov');
+  if(!ov){ov=el('div');ov.id='ov';ov.style.cssText='position:absolute;top:0;bottom:0;width:'+PIPE.cw+'px;background:rgba(76,201,240,.12);border-left:1px solid var(--cyan);border-right:1px solid var(--cyan);pointer-events:none;z-index:1;height:'+(PIPE.inst.length*PIPE.rh+26)+'px';$('#gwrap').appendChild(ov)}
+  ov.style.left=(PIPE.lw+(c-1)*PIPE.cw)+'px';ov.style.height=(PIPE.inst.length*PIPE.rh+26)+'px';
+  const wrap=$('#gwrap'),x=PIPE.lw+(c-1)*PIPE.cw;
+  if(x<wrap.scrollLeft+PIPE.lw+10||x>wrap.scrollLeft+wrap.clientWidth-PIPE.cw*2)wrap.scrollLeft=Math.max(0,x-wrap.clientWidth/2);
+}
+function pStep(d){S.pc=Math.max(1,Math.min(PIPE.rows.length,S.pc+d));pRender()}
+function pPlay(){
+  if(S.pplay){S.pplay=false;clearInterval(S.ptimer);$('#pPlay').innerHTML='▶ Play';return}
+  if(S.pc>=PIPE.rows.length)S.pc=1;
+  S.pplay=true;$('#pPlay').innerHTML='⏸ Pause';
+  S.ptimer=setInterval(()=>{if(S.pc>=PIPE.rows.length){pPlay();return}pStep(1)},260);
+}
+$('#pBack').onclick=()=>pStep(-1);$('#pFwd').onclick=()=>pStep(1);$('#pPlay').onclick=pPlay;
+$('#pSlider').oninput=e=>{S.pc=+e.target.value;pRender()};
+
+/* ---------- mistakes tab ---------- */
+function errMount(){
+  const box=$('#errPills');box.innerHTML='<span style="color:var(--muted);font-size:13.5px">Pick a broken program:</span>';
+  D.errors.forEach((e,i)=>{const b=el('button','pill'+(i===S.errI?' on':''),esc(e.title));b.onclick=()=>{S.errI=i;errMount()};box.appendChild(b)});
+  const e=D.errors[S.errI];
+  $('#errName').textContent=e.file;
+  $('#errSrc').innerHTML=e.source.map((t,i)=>{
+    const bad=e.errors.some(x=>x.line===i+1)&&(S.errMode==='all'||e.errors[0].line===i+1);
+    return '<div class="l'+(bad?' bad':'')+'"><span>'+(i+1)+'</span><span>'+esc(t||' ')+'</span></div>'}).join('');
+  let o='';
+  if(e.kind==='assemble'){
+    const list=S.errMode==='all'?e.errors:e.errors.slice(0,1);
+    o=list.map(x=>'<span class="e">line '+x.line+': error: '+esc(x.msg)+'</span>').join('\n');
+    o+='\n\n<span class="d">'+(S.errMode==='all'?e.errors.length+' error(s), no output written':'1 error shown. Fix it, run again, meet the next one…')+'</span>';
+    $('#errKind').textContent='asm program.asm';
+    $('#errWhy').innerHTML=S.errMode==='all'?'<b>'+e.errors.length+' mistakes found in one run.</b> '+esc(e.why):'With a tool like this you would need <b>'+e.errors.length+' runs</b> to see all '+e.errors.length+' mistakes.';
+  }else{
+    o='<span class="e">'+esc(e.errors[0].msg)+'</span>\n<span class="d">'+esc(e.rest)+'</span>';
+    $('#errKind').textContent='sim program.hex';
+    $('#errWhy').innerHTML='This program <b>assembled fine</b> but broke while running. The simulator stops and shows the machine state, so you can see what went wrong. '+esc(e.why);
+  }
+  $('#errOut').innerHTML=o;
+  $('#errMode').classList.toggle('hide',e.kind!=='assemble');
+}
+document.querySelectorAll('#errMode button').forEach(b=>b.onclick=()=>{S.errMode=b.dataset.m;document.querySelectorAll('#errMode button').forEach(x=>x.classList.toggle('on',x===b));errMount()});
+
+/* ---------- under the hood ---------- */
+function hoodMount(){
+  const cards=[
+   ['HashMap','Double hashing, prime table size, at most 50% full. Finds a key in about 1 to 2 probes.','Label table (name → address), opcode table (ADD → encoding), macro table.','Every line you assemble'],
+   ['HashSet','Same double hashing, for plain integers.','Breakpoints. Before every instruction the debugger asks “is this address a breakpoint?”, which must be O(1).','The red dots in the Program panel'],
+   ['Queue','First in, first out.','The 4-word prefetch buffer, the waiting interrupts, and one queue per pipeline stage.','⚡ interrupts and the Pipeline tab'],
+   ['Stack','Last in, first out.','Evaluating expressions like LEN − 1 (shunting-yard) and tracking nested macro calls. The CPU stack itself lives in simulated memory, as the specification requires.','The Stack panel shows that memory'],
+   ['MinHeap','Smallest item always on top, O(log n) insert and remove.','The profiler keeps the K most executed instructions with a heap of size K.','The Hot spots panel'],
+   ['DynamicArray + heap sort','A resizable array, and a sort built on the heap.','Memory and registers, source lines, and sorting the error list by line number.','The Memory grid and the Mistakes tab']];
+  $('#dsCards').innerHTML=cards.map(c=>'<div class="card ds"><p class="nm">'+c[0]+'</p><p class="tx">'+c[1]+'</p><p class="tx" style="margin-top:7px;color:var(--text)">'+c[2]+'</p><p class="where">See it in: <b>'+c[3]+'</b></p></div>').join('');
+  const B=D.bench;if(!B||!B.length){$('#bench').innerHTML='<p class="note">Run <span class="mono">make bench</span> to see the table.</p>';return}
+  const mx=Math.max(...B.map(r=>r.list));
+  $('#bench').innerHTML='<div class="segl" style="margin-bottom:8px"><span><i style="background:var(--green)"></i>hash table</span><span><i style="background:var(--red)"></i>plain list</span><span style="margin-left:auto">time in ms (lower is better)</span></div>'+B.map(r=>'<div class="benchrow"><span>'+r.n.toLocaleString()+' labels</span><span class="bars"><i style="width:'+Math.max(.5,100*r.hash/mx)+'%;background:var(--green)"></i><i style="width:'+Math.max(.5,100*r.list/mx)+'%;background:var(--red)"></i></span><span class="x">'+r.ratio+'× faster</span></div>').join('');
+}
+
+/* ---------- tabs ---------- */
+function setTab(t){
+  S.tab=t;stop();if(S.pplay)pPlay();
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ['run','pipe','err','hood'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==t));
+  if(t==='pipe')pipeMount();if(t==='err')errMount();if(t==='hood')hoodMount();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+const q=new URLSearchParams(location.search);
+if(q.get('p')){const i=D.programs.findIndex(p=>p.id===q.get('p'));if(i>=0)S.pi=i}
+load();
+if(q.get('k'))S.k=Math.min(P.N,+q.get('k'));render(false);
+if(q.get('tab'))setTab(q.get('tab'));
+if(q.get('pc')){S.pc=+q.get('pc');if(S.tab==='pipe')pRender()}
+if(q.get('fwd')==='0'){S.fwd=false;if(S.tab==='pipe')pipeMount()}
+if(q.get('e')){S.errI=+q.get('e');if(S.tab==='err')errMount()}
+window.__LAB={S:S,get P(){return P},get PIPE(){return PIPE},D:D};
+})();
+</script>
+</body>
+</html>
