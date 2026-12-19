@@ -144,6 +144,12 @@ public:
     int getSp() const { return sp; }
     int getMemoryWord(int address) const { return memory[address]; }
     long getInstructionCount() const { return instructionCount; }
+    int getRegister(int r) const { return registers[r]; }
+    int getZFlag() const { return zflag; }
+    int getNFlag() const { return nflag; }
+    int getInterruptEnable() const { return ie; }
+    long getPrefetchFlushes() const { return prefetchFlushes; }
+    int getLastAddress() const { return currentAddress; }   // address of the instruction that ran last
     long getExecCount(int address) const { return execCount[address]; }
     void printRegisters() const;        // the 3-line register dump
 };
