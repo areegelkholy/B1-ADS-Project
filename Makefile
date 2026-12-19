@@ -12,7 +12,7 @@ CXXFLAGS = -std=c++11 -Wall -Wextra -g
 
 # the application code shared by both programs and the tests
 APP_SOURCES = app/Format.cpp app/Isa.cpp app/Tokenizer.cpp app/Expression.cpp \
-              app/Macro.cpp app/Assembler.cpp app/Simulator.cpp app/Debugger.cpp app/Profiler.cpp app/Pipeline.cpp
+              app/Macro.cpp app/Assembler.cpp app/Simulator.cpp app/Debugger.cpp app/Profiler.cpp app/Pipeline.cpp app/TraceExport.cpp
 DS_SOURCES = ds/HashSet.cpp
 HEADERS = ds/*.h app/*.h
 
