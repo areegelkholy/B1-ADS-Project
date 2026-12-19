@@ -58,14 +58,16 @@ struct MacroError {
     MacroError() : line(0) {}
 };
 
-// Stores the definition of one macro.struct MacroDef {
+// Stores the definition of one macro.
+struct MacroDef {
     std::string name;                       // upper case
     DynamicArray<std::string> params;     // Stores the formal parameters declared in the .MACRO definition.
     DynamicArray<std::string> body;         // the source lines between .MACRO and .ENDM
 };
 
 // Represents one macro that is currently being expanded.
-// Each active macro has its own frame in the active macro Stack.struct MacroFrame {
+// Each active macro has its own frame in the active macro Stack.
+struct MacroFrame {
     MacroDef def;
     DynamicArray<std::string> args;
     int nextLine;                           // index of the next body line to expand
