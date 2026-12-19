@@ -8,6 +8,7 @@
 //   --pipeline        after the run, report how many cycles a 5-stage pipeline needs
 //   --forwarding      same, but the pipeline forwards results (fewer stalls)
 //   --pipeline-log N  also print the stages of the first N cycles as a table
+//   --trace FILE      save every step of the run as JSON, to replay it in gui/viewer.html
 
 #include <iostream>
 #include "Simulator.h"
@@ -15,9 +16,10 @@
 #include "Profiler.h"
 #include "Pipeline.h"
 #include "Format.h"
+#include "TraceExport.h"
 
 static void printUsage() {
-    std::cout << "usage: sim [-d] [-l N] [-p K] [--pipeline] [--forwarding] [--pipeline-log N] program.hex [interrupts.txt]" << std::endl;
+    std::cout << "usage: sim [-d] [-l N] [-p K] [--pipeline] [--forwarding] [--pipeline-log N] [--trace FILE] program.hex [interrupts.txt]" << std::endl;
 }
 
 int main(int argc, char** argv) {
@@ -27,8 +29,10 @@ int main(int argc, char** argv) {
     bool usePipeline = false;
     bool forwarding = false;
     long pipelineLog = 0;
+    std::string tracePath;
     std::string hexPath;
     std::string interruptPath;
+    std::string error;
 
     // read the command line
     for (int i = 1; i < argc; i++) {
@@ -37,6 +41,12 @@ int main(int argc, char** argv) {
             useDebugger = true;
         } else if (arg == "--pipeline") {
             usePipeline = true;
+        } else if (arg == "--trace") {
+            if (i + 1 >= argc) {
+                printUsage();
+                return 2;
+            }
+            tracePath = argv[++i];
         } else if (arg == "--forwarding") {
             usePipeline = true;
             forwarding = true;
@@ -67,10 +77,19 @@ int main(int argc, char** argv) {
         return 2;
     }
 
+    // --trace: run the program, save every step as JSON for the viewer, and stop
+    if (!tracePath.empty()) {
+        if (!exportTrace(hexPath, interruptPath, tracePath, limit, error)) {
+            std::cout << error << std::endl;
+            return 2;
+        }
+        std::cout << "trace written to " << tracePath << std::endl;
+        return 0;
+    }
+
     // load the program (and the interrupts)
     Simulator sim(std::cout);
     std::string text;
-    std::string error;
     if (!readFileToString(hexPath, text)) {
         std::cout << "cannot open '" << hexPath << "'" << std::endl;
         return 2;
